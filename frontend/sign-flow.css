@@ -1,0 +1,390 @@
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: #101014;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Segoe UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ══ 手机容器：真实手机的逻辑尺寸（iPhone 级 390×844），小窗口等比缩小 ══ */
+  .phone-box {
+    position: relative;
+    width: min(92vw, 390px, calc(92vh * 0.4621));   /* 0.4621 ≈ 390/844，保证高度不超屏 */
+    aspect-ratio: 390 / 844;
+    border-radius: 28px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    background: #f2f7fa;
+  }
+
+  /* ── 顶部进度条（贯穿三个阶段） ── */
+  .topbar {
+    position: absolute; left: 22px; right: 22px; top: 18px; z-index: 60;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chev { width: 20px; height: 20px; flex: none; color: #101317; }
+  .bar-track {
+    position: relative; flex: 1; height: 14px; border-radius: 999px;
+    background: #cdf3e2;
+  }
+  .bar-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 4%;
+    border-radius: 999px; background: #10b466;
+    transition: width .9s cubic-bezier(.3,0,.2,1);
+  }
+  .bar-knob {
+    position: absolute; top: 2px; bottom: 2px; width: 38px; border-radius: 999px;
+    background: #eefdf5; left: 4%;
+    transition: left .9s cubic-bezier(.3,0,.2,1);
+  }
+
+  /* ══ 阶段一：打招呼 ══ */
+  .greet {
+    position: absolute; inset: 0;
+    background: radial-gradient(120% 120% at 32% 26%, #ff2a72 0%, #ee1560 48%, #cf0a52 100%);
+    transform-origin: 50% 46%;
+    transition: transform .95s cubic-bezier(.55,0,.25,1);
+  }
+  .greet.push { transform: scale(2.3); }
+  .greet .hi-bubble {
+    position: absolute; left: 50%; top: 13%; transform: translateX(-50%);
+    width: max-content; max-width: 82%;
+    background: #f2f3f5; color: #23262b;
+    border-radius: 18px; padding: 14px 20px;
+    font-size: 21px; font-weight: 600; line-height: 1.4;
+    box-shadow: 0 10px 26px rgba(23,26,31,.18);
+    text-align: center;
+    opacity: 0;
+  }
+  .greet .hi-bubble .tail {
+    position: absolute; left: 50%; bottom: -7px; margin-left: -9px;
+    width: 18px; height: 18px; background: inherit; transform: rotate(45deg);
+  }
+  .greet .hi-bubble.pop {
+    animation: bubble-pop .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes bubble-pop {
+    from { opacity: 0; transform: translateX(-50%) scale(.5); }
+    to   { opacity: 1; transform: translateX(-50%) scale(1); }
+  }
+  .greet .btn-continue {
+    position: absolute; left: 50%; bottom: 7.5%; transform: translateX(-50%);
+    width: 62%; height: 46px;
+    border: none; border-radius: 16px; cursor: pointer; font-family: inherit;
+    font-size: 17px; font-weight: 600;
+    background: #1f2b4e; color: #fff;
+    opacity: 0;
+    transition: transform .3s, opacity .3s, box-shadow .3s;
+  }
+  .greet .btn-continue.rise {
+    animation: btn-rise .55s cubic-bezier(.22,1,.36,1) both;
+    animation-delay: .8s;
+  }
+  @keyframes btn-rise {
+    from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .greet .btn-continue:hover { box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+  .greet.push .hi-bubble, .greet.push .btn-continue { opacity: 0; transition: opacity .3s; }
+  .greet.push .hi-bubble.pop { animation: none; }
+  .greet.push .btn-continue.rise { animation: none; }
+
+  /* 转场白闪 */
+  .flash {
+    position: absolute; inset: 0; background: #fff;
+    opacity: 0; pointer-events: none; z-index: 70;
+    transition: opacity .4s ease;
+  }
+  .flash.on { opacity: 1; }
+
+  /* ══ 阶段三：滑卡 Demo ══
+     舞台不铺满容器：四周留边让"一叠卡"的边缘露出来。
+     组件后卡上移量 ≈ 0.85*H*(1-scale)+6（深度1/2/3 ≈ 27/49/70px），
+     顶部留白必须 ≥ 进度条高度 + 最大上移量，否则叠卡边会被裁掉。 */
+  .cardlayer {
+    position: absolute; inset: 0;
+    background: #e7eef4;
+    padding: 108px 18px 22px;
+    transform-origin: 50% 46%;
+    transition: transform .95s cubic-bezier(.55,0,.25,1);
+  }
+  .cardlayer.push { transform: scale(2.3); }
+  .cardlayer .scs-card {
+    border: 1px solid rgba(31,41,55,.07);   /* 白卡在浅灰底上的边缘线 */
+  }
+  /* ── 叠卡阶梯 ──
+     组件按 origin 85% 设计（后卡净露出仅 6px），且在 v-show 隐藏时挂载
+     clientHeight=0、位移只剩 +6 兜底；转场后调 reset() 重排 + origin 改
+     中心后，净上移 ≈ 16/36/51px（depth1/2/3），叠卡边清晰可见。origin 在
+     样式表而非内联，不压组件的飞出/补位动画。 */
+  .cardlayer .scs-card { transform-origin: 50% 50%; }
+  /* 入场动画不带 fill：结束后 transform 交还给普通声明，.push 推镜才能生效 */
+  .cardlayer.settle { animation: layer-settle .6s cubic-bezier(.22,1,.36,1); }
+  @keyframes layer-settle {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  /* swipe-card-stack 组件样式（基于 demo.html；顶卡圆角略小，强化"一张卡"的轮廓） */
+  .scs-wrap { position: relative; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; }
+  .scs-stage { position: absolute; inset: 0; touch-action: none; }
+  .scs-card {
+    position: absolute; inset: 0; border-radius: 22px; overflow: hidden;
+    background: #fff; box-shadow: 0 24px 60px rgba(31,41,55,.14);
+    cursor: grab; will-change: transform; transform-origin: 50% 85%;
+  }
+  .scs-card:active { cursor: grabbing; }
+  .scs-card.scs-dragging { transition: none !important; }
+  .scs-fab {
+    width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .25s, box-shadow .25s;
+    box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  }
+  .scs-fico { width: 24px; height: 24px; display: inline-flex; }
+  .scs-nope { background: #fff; color: #ef4444; }
+  .scs-like { background: #22c55e; color: #fff; }
+  .scs-card.scs-dragging .scs-fab { transition: background .12s linear, box-shadow .12s linear; }
+
+  /* ══ 签了吗 · 自定义卡内容（按用户 5 张截图复刻） ══ */
+  .swipe-host { position: absolute; inset: 0; padding: 24px 24px 30px; display: flex; flex-direction: column; }
+
+  /* 三张问题卡的底色（截图：浅蓝 / 浅绿 / 浅粉） */
+  .tone-1 { background: linear-gradient(165deg, #ddeefb 0%, #f3f9fe 55%, #ffffff 100%); }
+  .tone-2 { background: linear-gradient(165deg, #ddf3e4 0%, #f0faf3 55%, #ffffff 100%); }
+  .tone-3 { background: linear-gradient(165deg, #fde4ec 0%, #fef2f6 55%, #ffffff 100%); }
+
+  /* ── 问题卡 ── */
+  .q-eyebrow { font-size: 11px; letter-spacing: 1.5px; font-weight: 700; color: #9aa6a0; }
+  .tone-3 .q-eyebrow { color: #e38aa5; }   /* 截图3编号是粉色 */
+  .q-box { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 20px; }
+  .q-title { font-size: 30px; letter-spacing: -.8px; line-height: 1.3; font-weight: 780; color: #17201d; text-align: center; }
+  .q-sub { margin-top: 14px; font-size: 13px; line-height: 1.75; color: #89958f; text-align: center; }
+  .q-chip {
+    margin: 22px auto 0; padding: 9px 16px; border-radius: 99px; background: #fff;
+    display: inline-flex; align-items: center; gap: 8px; align-self: center;
+    font-size: 12.5px; font-weight: 650; color: #17201d;
+    box-shadow: 0 6px 18px rgba(35,51,41,.1);
+  }
+  .q-chip i { width: 8px; height: 8px; border-radius: 50%; background: #0ba46a; }
+
+  /* ── × / ♥ 圆钮（qianle 同款：左白底红叉 / 右绿底白心） ── */
+  .q-actions { position: absolute; left: 24px; right: 24px; bottom: 26px;
+    display: flex; justify-content: space-between; align-items: center; }
+  .q-fab { width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .25s, box-shadow .25s; }
+  .q-fab .scs-fico { width: 22px; height: 22px; }
+  .q-nope { background: #fff; color: #f25c6e; box-shadow: 0 8px 20px rgba(35,51,41,.14); }
+  .q-like { background: #22c55e; color: #fff; box-shadow: 0 8px 20px rgba(34,197,94,.34); }
+
+  /* ── 总结卡：你的重点，记住了 ── */
+  .tone-5 { background: linear-gradient(165deg, #ddf3e4 0%, #f0faf3 55%, #ffffff 100%); }
+  .sum-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 30px; }
+  .sum-icon { width: 58px; height: 58px; border-radius: 16px; background: linear-gradient(140deg, #17af6c, #0ba46a);
+    display: grid; place-items: center; box-shadow: 0 12px 26px rgba(11,164,106,.32); }
+  .sum-icon svg { width: 30px; height: 30px; }
+  .sum-title { margin-top: 22px; font-size: 26px; letter-spacing: -.6px; font-weight: 780; color: #17201d; }
+  .sum-sub { margin-top: 12px; font-size: 13px; line-height: 1.75; color: #89958f; }
+  .sum-foot { margin-top: 26px; font-size: 12px; font-weight: 650; color: #0ba46a; }
+
+  .replay-btn {
+    margin: 0 auto; width: auto; height: 44px; padding: 0 26px; border-radius: 999px; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #17231d; color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 700;
+    box-shadow: 0 8px 20px rgba(23,35,29,.28);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .replay-btn:active { transform: scale(.95); }
+  .next-btn {
+    margin: 0 auto 12px; width: calc(100% - 8px); height: 46px; border-radius: 999px; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #0ba46a; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700;
+    box-shadow: 0 10px 24px rgba(11,164,106,.32);
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .2s;
+  }
+  .next-btn:hover { background: #0a9460; }
+  .next-btn:active { transform: scale(.96); }
+  /* 总结卡动作区竖排：两枚按钮加 scs-fab/scs-like|nope 类以通过组件
+     pointerdown 豁免（click 才不会被拖拽捕获吞掉），同时保证拖拽时
+     updateVisual() 的 .scs-nope/.scs-like 查询不为 null。 */
+  .q-actions.col { flex-direction: column; align-items: stretch; gap: 10px; }
+  .q-actions.col .next-btn, .q-actions.col .replay-btn { width: 100%; margin: 0; height: 46px; }
+  .q-actions.col .replay-btn { height: 42px; }
+  .scs-select-host { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 26px; }
+  /* 四选卡片：✓ 放进图标的位置（选中时图标淡出），pill 宽度在 0~4 选中之间完全一致，
+     不会因为多出 ✓ 把两列挤成一列、把卡片顶高 */
+  .scs-select-host .tms-check { position: absolute; left: 15px; top: 50%; margin-top: -7px; }
+  .scs-select-host .tms-pill.tms-on .tms-cico { opacity: 0; }
+
+  /* ══ 玩偶槽位：动效全部内置于 <mascot-blob> 组件，宿主只管定位 ══
+     greet 阶段居中大只（docked）；cards / splash 阶段组件 fixed 成可拖拽浮标，
+     splash 的默认停靠位在手机屏左上角（见 anchorSplashMascot）
+     槽位盒只负责定位，不接收指针事件（否则 docked 时透明的盒子会挡住下面的卡片；
+     浮标模式下组件自己按 [draggable] 重新开启 pointer-events，拖拽不受影响） */
+  .mascot-slot { z-index: 50; pointer-events: none; }
+  .mascot-slot.is-greet {
+    position: absolute; left: 50%; top: 55%;
+    width: 176px; height: 176px;
+    transform: translate(-50%, -50%);
+    animation: slot-in .55s cubic-bezier(.34,1.56,.64,1) both;
+    animation-delay: .15s;
+  }
+  .mascot-slot.is-float { width: 0; height: 0; position: static; }
+  /* 层级按阶段区分（外层文档的规则优先于组件 :host 里的 z-index: 9999）：
+     · cards：不压层级，浮标保持组件默认的最顶层（滑卡堆最上面的卡片是 100），拖到卡片上也压在卡片上方；
+     · splash：压到白闪（70）和顶部进度条（60）之下、启动页内容之上——转场顶点把浮标从
+       窗口底部挪到左上角停靠位时，被不透明的白闪盖住，看不到跳动 */
+  .mascot-slot.is-splash mascot-blob[mode="float"] { z-index: 55; }
+  @keyframes slot-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  /* ══ 阶段四：启动页（移植 splash-demo 的弹簧物理时间轴） ══ */
+  .splash {
+    position: absolute; inset: 0; background: #fff; overflow: hidden;
+  }
+  .splash.settle { animation: layer-settle .6s cubic-bezier(.22,1,.36,1) both; }
+  /* 背景淡紫渐变（透明度由时间轴驱动） */
+  .splash .bg-tint {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(180deg, #e4d5fa 0%, #f3ebfd 30%, #ffffff 72%, #ffffff 100%);
+    opacity: 0;
+  }
+  .splash .scene { position: absolute; inset: 0; z-index: 2; will-change: transform; }
+  /* 紫色光晕 */
+  .splash .glow {
+    position: absolute; z-index: 2; pointer-events: none;
+    left: 50%; top: 46%; width: 150%; aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(.35); opacity: 0;
+    background: radial-gradient(circle, rgba(167,139,250,.5) 0%, rgba(196,168,250,.28) 34%, transparent 62%);
+  }
+  /* App 图标（纯装饰：溶解后 opacity 为 0 但元素仍在，不关掉命中会截走中间卡的点击） */
+  .splash .icon-pop {
+    position: absolute; z-index: 5; pointer-events: none;
+    left: 50%; top: 46%;
+    width: 86px; height: 86px; border-radius: 22px;
+    transform: translate(-50%, -50%) scale(.5);
+    opacity: 0;
+    background: linear-gradient(160deg, #d8c4fa, #c9aef7);
+    box-shadow: 0 14px 34px rgba(139,92,246,.35);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .splash .icon-pop svg { width: 42px; height: 42px; color: #7c3aed; }
+  /* 纸箱与卡片 */
+  .splash .box-wrap {
+    position: absolute; z-index: 3;
+    left: 0; right: 0; top: 42%; bottom: 10%;
+    transform: translateY(135%);
+  }
+  .splash .flap-back { position: absolute; bottom: 100%; z-index: 1;
+    filter: drop-shadow(0 -4px 10px rgba(139,92,246,.08)); }
+  .splash .flap-back.fb-l { left: 30%; width: 15%; height: 46px;
+    clip-path: polygon(0 100%, 100% 100%, 74% 0);
+    background: linear-gradient(180deg, #e6dcf8, #f4effd); }
+  .splash .flap-back.fb-r { right: 30%; width: 15%; height: 46px;
+    clip-path: polygon(0 100%, 100% 100%, 26% 0);
+    background: linear-gradient(180deg, #e2d6f6, #f2ecfc); }
+  .splash .box-front { position: absolute; inset: 0; z-index: 6; }
+  .splash .box-face {
+    position: absolute; left: 5%; right: 5%; top: 0; bottom: 0;
+    background: linear-gradient(180deg, #ece4f9 0%, #f7f4fd 34%, rgba(255,255,255,.96) 62%, rgba(255,255,255,.85) 100%);
+  }
+  .splash .flap { position: absolute; top: 2px; height: 36%; width: 48%; z-index: 7;
+    filter: drop-shadow(0 6px 10px rgba(139,92,246,.1)); }
+  .splash .flap.f-l { left: 4%;
+    clip-path: polygon(0 26%, 100% 0, 100% 74%, 0 96%);
+    background: linear-gradient(155deg, #efe9fb 10%, #ddd1f3 90%); }
+  .splash .flap.f-r { right: 4%;
+    clip-path: polygon(0 0, 100% 26%, 100% 96%, 0 74%);
+    background: linear-gradient(205deg, #e9e1f8 10%, #d5c7ef 90%); }
+  .splash .box-mouth {
+    position: absolute; left: 5%; right: 5%; top: 0; height: 26px; z-index: 8;
+    background: linear-gradient(180deg, rgba(124,58,237,.16), transparent);
+    filter: blur(3px);
+  }
+  /* 卡片：外层由时间轴驱动，内层承载质感 */
+  .splash .cards { position: absolute; left: 0; right: 0; top: 0; z-index: 4; }
+  .splash .card { position: absolute; opacity: 0; will-change: transform, opacity; }
+  .splash .card-in {
+    position: relative;
+    display: flex; align-items: center; gap: 11px;
+    background: #fff; border-radius: 18px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: 0 14px 34px rgba(76,29,149,.16);
+    width: 100%;
+  }
+  .splash .shine { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+  .splash .shine::before {
+    content: ''; position: absolute; top: -45%; bottom: -45%; left: 0; width: 34%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.9) 50%, transparent 100%);
+    transform: translateX(-170%) skewX(-16deg); opacity: 0;
+  }
+  .splash .card-in.shine-go .shine::before { animation: splash-shine .85s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes splash-shine {
+    0%   { transform: translateX(-170%) skewX(-16deg); opacity: 0; }
+    18%  { opacity: 1; }
+    100% { transform: translateX(430%) skewX(-16deg); opacity: 0; }
+  }
+  .splash .cico {
+    position: relative; width: 34px; height: 34px; border-radius: 10px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,.55), inset 0 -2px 4px rgba(0,0,0,.08), 0 3px 8px rgba(31,41,55,.18);
+  }
+  .splash .cico::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(120% 95% at 30% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 55%);
+    pointer-events: none;
+  }
+  .splash .cico svg { width: 19px; height: 19px; position: relative; z-index: 1;
+    filter: drop-shadow(0 2px 3px rgba(31,41,55,.2)); }
+  .splash .ico-purple::before {
+    content: ''; position: absolute; top: 6px; right: 8px; width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(255,255,255,.85); filter: blur(1px); z-index: 2;
+  }
+  .splash .card-in > span:last-child { flex: 1 1 auto; min-width: 0; }
+  .splash .ct { font-size: 14.5px; font-weight: 700; color: #111827; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; letter-spacing: -.2px; }
+  .splash .cs { font-size: 11px; color: #a5b1bd; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+  .splash .card.c-left  { left: 3%;  top: -48px; width: 46%; }
+  .splash .card.c-right { right: 3%; top: -48px; width: 46%; }
+  .splash .card.c-left .card-in,
+  .splash .card.c-right .card-in { padding: 12px 12px; gap: 8px; }
+  .splash .card.c-main  { left: 50%; top: -64px; width: 62%; z-index: 3; }
+  .splash .card.c-main .card-in { background: linear-gradient(180deg, #ffffff 0%, #f8f3ff 100%); padding: 14px 18px; }
+  .splash .card.c-main .cico { width: 40px; height: 40px; border-radius: 12px; }
+  .splash .card.c-main .ct { font-size: 16.5px; }
+  .splash .card.c-main .cs { font-size: 11.5px; }
+  .splash .ico-purple { background: linear-gradient(160deg, #c4b0f7, #8b5cf6); color: #fff; }
+  .splash .ico-blue   { background: linear-gradient(160deg, #6ea3f8, #3b82f6); color: #fff; }
+  .splash .ico-green  { background: linear-gradient(160deg, #5cd6a4, #22b07d); color: #fff; }
+  /* 标题与按钮 */
+  .splash .hero { position: absolute; left: 0; right: 0; bottom: 4.5%; z-index: 8;
+    text-align: center; padding: 0 34px; }
+  .splash .hero h1 { font-size: 27px; font-weight: 800; color: #111827; line-height: 1.3; }
+  .splash .hero h1 .w {
+    display: inline-block;
+    opacity: 0; transform: translateY(14px); filter: blur(8px);
+    will-change: transform, opacity, filter;
+  }
+  .splash .hero .sub { margin-top: 12px; font-size: 13.5px; color: #8fa4b3; line-height: 1.6; opacity: 0; }
+  .splash .btn {
+    display: block; width: 100%; border: none; cursor: pointer;
+    border-radius: 999px; padding: 15px 0;
+    font-size: 15px; font-weight: 700; font-family: inherit;
+    opacity: 0;
+  }
+  .splash .btn-main { margin-top: 24px; background: #8b5cf6; color: #fff;
+    box-shadow: 0 10px 26px rgba(139,92,246,.4); transition: background .2s; }
+  .splash .btn-main:hover { background: #7c4eeb; }
+  .splash .btn-ghost { margin-top: 12px; background: #f1f2f4; color: #111827; transition: background .2s; }
+  .splash .btn-ghost:hover { background: #e8eaee; }
+  /* 状态栏 & Home 条：已随手机壳一起移除 */
+  /* 卡片 hover 提示可点 */
+  .splash .card:hover .card-in { border-color: rgba(139,92,246,.35); }
+  /* 进度条 knob 提交脉冲（和玩偶起跳对齐） */
+  .bar-knob.pulse { animation: knob-pulse .55s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes knob-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+
+.greet .btn-new-lease{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:65;min-height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(8px);transition:background .2s,opacity .3s}.greet .btn-new-lease:hover{background:rgba(255,255,255,.24)}.greet.push .btn-new-lease{opacity:0;pointer-events:none}

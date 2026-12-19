@@ -1,0 +1,152 @@
+/* TokenDance 钱包面板，沿用白色工作台的细线、圆角和低饱和层级。 */
+.qtp-mascot-trigger { display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+.qtp-mascot-anchor { position: relative; flex: none; }
+.qtp-mascot-menu { position: absolute; z-index: 2; top: calc(100% + 6px); left: 50%; display: grid; gap: 4px; width: 158px; padding: 7px; transform: translateX(-50%); border: 1px solid #e8e8e8; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #272b3120; }
+.qw-chat-header .qtp-mascot-menu { left: 0; transform: none; }
+.qw.qw-white .qtp-mascot-menu b { padding: 5px 8px; color: #686b70; font-size: 11px; }
+.qw.qw-white .qtp-mascot-menu button { padding: 8px; border: 0; border-radius: 7px; color: #333; background: #f5f5f5; text-align: left; font-size: 12px; }
+.qw.qw-white .qtp-mascot-menu button:hover { background: #eaecef; }
+.qw.qw-white .qw-chat-header { position: relative; z-index: 1; }
+.qtp-mascot-notice { position: absolute; z-index: 1; top: 100%; left: 50%; display: flex; padding: 5px; gap: 4px; transform: translateX(-50%); border: 1px solid #f0dfbd; border-radius: 12px; background: #fffaf0; white-space: nowrap; }
+.qw.qw-white .qtp-mascot-notice button { padding: 6px; border: 0; border-radius: 7px; color: #604d31; background: transparent; font-size: 11px; cursor: pointer; }
+.qw.qw-white .qtp-mascot-notice button:first-child { background: #f7ebd4; }
+.qtp-overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(24, 25, 28, .22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.qtp-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(470px, 100%);
+  max-height: min(760px, calc(100vh - 40px));
+  overflow: hidden;
+  border: 1px solid rgba(32, 33, 36, .1);
+  border-radius: 24px;
+  color: #222427;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(29, 31, 36, .2);
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+.qtp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 25px 26px 19px;
+  border-bottom: 1px solid #ededed;
+}
+
+.qtp-eyebrow { display: block; color: #9b9da1; font-size: 9px; letter-spacing: .16em; }
+.qtp-header h2 { margin: 6px 0 4px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.qtp-header p { margin: 0; color: #777b80; font-size: 11px; line-height: 1.6; }
+.qtp-close { width: 30px; height: 30px; border: 0; border-radius: 50%; color: #65686c; background: #f6f6f6; font-size: 21px; line-height: 1; }
+
+.qtp-body { overflow: auto; padding: 18px 20px 22px; background: #fcfcfc; }
+.qtp-loading { display: flex; align-items: center; justify-content: center; min-height: 220px; color: #777b80; font-size: 12px; }
+.qtp-spinner { width: 14px; height: 14px; margin-right: 8px; border: 2px solid #e3e3e3; border-top-color: #555; border-radius: 50%; animation: qtp-spin .8s linear infinite; }
+@keyframes qtp-spin { to { transform: rotate(360deg); } }
+
+.qtp-connect-card,
+.qtp-balance-card,
+.qtp-topup-card,
+.qtp-payment-card,
+.qtp-redeem-card,
+.qtp-pricing-card {
+  border: 1px solid #ebebeb;
+  border-radius: 17px;
+  background: #fff;
+}
+
+.qtp-connect-card { padding: 30px 25px 24px; text-align: center; }
+.qtp-connect-mark { display: grid; place-items: center; width: 45px; height: 45px; margin: 0 auto 14px; border-radius: 14px; color: #4e5963; background: #f0f3f5; font-size: 22px; }
+.qtp-connect-card h3 { margin: 0 0 9px; font-size: 17px; font-weight: 600; }
+.qtp-connect-card p { margin: 0 auto 20px; max-width: 330px; color: #73777b; font-size: 11px; line-height: 1.75; }
+.qtp-lock-row { display: flex; align-items: center; gap: 8px; margin: 0 0 19px; padding: 10px 12px; border-radius: 10px; color: #73777b; background: #f7f7f7; text-align: left; font-size: 10px; }
+.qtp-lock-row code { flex: 1; overflow: hidden; color: #4a4d50; font: 10px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+.qtp-lock-row b { color: #648a6b; font-size: 9px; font-weight: 500; }
+
+.qtp-primary,
+.qtp-secondary,
+.qtp-cancel,
+.qtp-refresh {
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 11px;
+}
+.qtp-primary { width: 100%; padding: 12px 14px; color: #fff; background: #303438; box-shadow: 0 8px 20px rgba(48, 52, 56, .12); }
+.qtp-primary b { margin-left: 5px; font-size: 13px; font-weight: 400; }
+.qtp-primary:disabled, .qtp-secondary:disabled, .qtp-refresh:disabled { cursor: wait; opacity: .55; }
+.qtp-message { margin: 12px 0 0 !important; color: #a05751 !important; font-size: 10px !important; line-height: 1.6 !important; }
+.qtp-message.success { color: #4f865d !important; }
+
+.qtp-balance-card { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 17px; }
+.qtp-balance-card span, .qtp-balance-card small { display: block; color: #85898d; font-size: 10px; }
+.qtp-balance-card strong { display: block; margin: 5px 0 1px; color: #242629; font-size: 27px; font-weight: 600; letter-spacing: -.04em; }
+.qtp-refresh { padding: 8px 10px; color: #565b60; background: #f5f5f5; }
+.qtp-key-line { display: flex; align-items: center; justify-content: space-between; padding: 9px 3px 15px; color: #898d91; font-size: 9px; }
+.qw.qw-white .qtp-disconnect { padding: 5px 8px; border: 0; border-radius: 6px; background: #f5f5f5; color: #565b60; font-size: 11px; }
+.qtp-recovery { margin-bottom: 12px; padding: 13px 14px; border: 1px solid #f0dfbd; border-radius: 12px; color: #756348; background: #fffaf0; font-size: 11px; line-height: 1.6; }
+.qtp-recovery b { color: #5b4a2f; font-size: 12px; }
+.qtp-recovery p { margin: 3px 0 9px; }
+.qtp-test-card { display: grid; gap: 9px; margin-top: 12px; padding: 14px 15px; border: 1px dashed #c8d0d3; border-radius: 12px; background: #f5f8f8; }
+.qtp-test-card b { color: #43545a; font-size: 11px; }
+.qtp-test-card p { margin: 3px 0 0; color: #80898d; font-size: 9px; line-height: 1.5; }
+.qtp-test-paid { padding: 9px 11px; border: 1px solid #c6dfcc; border-radius: 9px; color: #467451; background: #eff8f1; font-size: 10px; cursor: pointer; }
+
+.qtp-topup-card, .qtp-payment-card, .qtp-redeem-card { margin-top: 12px; padding: 17px; }
+.qtp-pricing-card { margin-top: 12px; padding: 17px; }
+.qtp-pricing-markdown { max-height: 260px; overflow: auto; margin: 13px 0 0; padding: 12px; border-radius: 10px; color: #555b60; background: #f7f8f8; font: 10px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qtp-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.qtp-section-head h3, .qtp-redeem-card h3 { margin: 0 0 3px; color: #2b2e31; font-size: 13px; font-weight: 600; }
+.qtp-section-head p, .qtp-redeem-card p { margin: 0; color: #888c90; font-size: 10px; line-height: 1.5; }
+.qtp-section-head > span:not(.qtp-status) { color: #b7b9ba; font-size: 20px; font-weight: 600; }
+.qtp-amounts { display: grid; grid-template-columns: repeat(3, 1fr) 1.35fr; gap: 8px; margin: 15px 0 13px; }
+.qtp-amounts button, .qtp-amounts label { display: flex; align-items: center; justify-content: center; min-height: 39px; border: 1px solid #e9e9e9; border-radius: 9px; color: #62666b; background: #fff; font-size: 11px; cursor: pointer; }
+.qtp-amounts button.selected, .qtp-amounts label.selected { border-color: #41464b; color: #25282b; background: #f5f6f6; }
+.qtp-amounts label { gap: 4px; padding: 0 5px; cursor: text; }
+.qtp-amounts label span { color: #777b80; font-size: 10px; white-space: nowrap; }
+.qtp-amounts input { width: 45px; border: 0; outline: 0; color: #333; background: transparent; font-size: 11px; }
+.qtp-hint, .qtp-fixed-note { margin: 10px 2px 0; color: #9a9da0; font-size: 9px; line-height: 1.6; }
+
+.qtp-status { padding: 4px 7px; border-radius: 6px; color: #777; background: #f3f3f3; font-size: 9px; white-space: nowrap; }
+.qtp-status.paid { color: #4f865d; background: #eef8f0; }
+.qtp-status.failed, .qtp-status.expired, .qtp-status.closed, .qtp-status.refunded { color: #a05751; background: #fff0ee; }
+.qtp-pay-content { margin-top: 15px; }
+.qtp-qr-wrap { display: flex; flex-direction: column; align-items: center; padding: 12px; border-radius: 12px; background: #f7f7f7; }
+.qtp-qr { width: min(230px, 70vw); height: min(230px, 70vw); padding: 8px; background: #fff; }
+.qtp-qr svg { display: block; width: 100%; height: 100%; }
+.qtp-qr-wrap small { margin-top: 8px; color: #7d8185; font-size: 10px; }
+.qtp-mobile-pay { padding: 13px; border-radius: 12px; background: #f7f7f7; }
+.qtp-mobile-pay p { margin: 0 0 12px; color: #777b80; font-size: 10px; line-height: 1.65; }
+.qtp-pay-actions { display: flex; gap: 8px; margin-top: 13px; }
+.qtp-secondary { padding: 9px 11px; color: #4c5257; background: #f0f1f1; }
+.qtp-pay-actions .qtp-secondary { flex: 1; }
+.qtp-cancel { padding: 9px 3px; color: #8a8d91; background: transparent; }
+.qtp-paid { display: flex; align-items: center; gap: 10px; margin-top: 15px; padding: 15px; border-radius: 11px; color: #4f865d; background: #eef8f0; font-size: 11px; }
+.qtp-paid span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; background: #65a772; }
+.qtp-payment-failed { margin-top: 14px; color: #8b6864; font-size: 10px; line-height: 1.6; }
+.qtp-payment-failed p { margin: 0 0 10px; }
+
+.qtp-redeem-card form { display: flex; gap: 8px; margin-top: 12px; }
+.qtp-redeem-card input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid #e8e8e8; border-radius: 9px; color: #35383b; background: #fafafa; font-size: 11px; outline: 0; }
+.qtp-redeem-card input:focus { border-color: #8b9094; background: #fff; }
+.qtp-fixed-note { padding: 2px 3px 0; }
+.qtp-fixed-note code { color: #777b80; font: 9px ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+@media (max-width: 520px) {
+  .qtp-overlay { align-items: end; padding: 0; }
+  .qtp-panel { width: 100%; max-height: 92vh; border-radius: 22px 22px 0 0; }
+  .qtp-header { padding: 21px 20px 16px; }
+  .qtp-body { padding: 14px 14px 20px; }
+  .qtp-amounts { grid-template-columns: repeat(3, 1fr); }
+  .qtp-amounts label { grid-column: 1 / -1; min-height: 37px; }
+}

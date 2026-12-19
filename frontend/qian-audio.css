@@ -1,0 +1,42 @@
+/* Audio results follow the white workbench's neutral palette. */
+.qw.qw-white .qa-result { padding: 16px; color: #333; background: #fff; }
+.qw.qw-white .qa-audio-head { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.qw.qw-white .qa-audio-head > span { flex: 1; min-width: 0; }
+.qw.qw-white .qa-audio-head > i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #6f865f; background: #e9f1e2; font-size: 15px; font-style: normal; line-height: 1; }
+.qw.qw-white .qa-audio-head:hover { background: #edf3e8; }
+.qw.qw-white .qa-audio-head.is-disabled { cursor: default; user-select: auto; }
+.qw.qw-white .qa-audio-head.is-disabled:hover { background: #f4f7ef; }
+.qw.qw-white .qa-result-body { display: block; }
+.qw.qw-white .qa-result.is-collapsed { padding-bottom: 12px; }
+.qw.qw-white .qa-recording { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qw.qw-white .qa-recording > b { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.qw.qw-white .qa-recording > small { color: #777; font-size: 11px; }
+.qw.qw-white .qa-recording audio { display: block; flex: 1 0 100%; width: 100%; height: 40px; margin: 4px 0; }
+.qw.qw-white .qa-note { margin: 8px 0; color: #777; font-size: 11px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qw.qw-white .qa-state, .qw.qw-white .qa-error { margin-top: 14px; padding: 13px; border: 1px solid #e5e5e5; border-radius: 9px; background: #f7f7f7; font-size: 12px; line-height: 1.8; }
+.qw.qw-white .qa-state > strong, .qw.qw-white .qa-error > b { font-size: 13px; color: #333; }
+.qw.qw-white .qa-state > p, .qw.qw-white .qa-error > p { margin: 6px 0 0; color: #777; overflow-wrap: anywhere; }
+.qw.qw-white .qa-steps { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; color: #888; font-size: 11px; }
+.qw.qw-white .qa-steps .complete, .qw.qw-white .qa-steps .active { color: #333; }
+.qw.qw-white .qa-transcript, .qw.qw-white .qa-analysis { margin-top: 20px; padding-top: 16px; border-top: 1px solid #e8e8e8; }
+.qw.qw-white .qa-transcript > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qw.qw-white .qa-result h3 { margin: 0; color: #333; font-size: 14px; font-weight: 650; line-height: 1.6; }
+.qw.qw-white .qa-result button { cursor: pointer; }
+.qw.qw-white .qa-transcript > header > button { flex: none; min-height: 32px; padding: 5px 8px; border: 1px solid #ddd; border-radius: 6px; color: #555; background: #fff; font-size: 11px; }
+.qw.qw-white .qa-segments { list-style: none; margin: 14px 0 0; padding: 0; }
+.qw.qw-white .qa-segments > li { margin: 0 0 10px; padding: 11px 12px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fafafa; }
+.qw.qw-white .qa-segments > li > div { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.qw.qw-white .qa-segments b { color: #777; font-size: 11px; font-weight: 500; }
+.qw.qw-white .qa-segments p, .qw.qw-white .qa-plain { margin: 7px 0 0; color: #333; font-size: 13px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qw.qw-white .qa-result .qa-time { display: inline-block; min-height: 30px; padding: 3px 7px; border: 1px solid #ddd; border-radius: 6px; color: #444; background: #fff; font-size: 11px; line-height: 1.6; text-align: left; font-variant-numeric: tabular-nums; }
+.qw.qw-white .qa-time-unknown { color: #888; font-size: 10px; }
+.qw.qw-white .qa-speakers { margin-top: 10px; padding: 9px 11px; border: 1px solid #e5e5e5; border-radius: 7px; color: #666; background: #fafafa; font-size: 11px; }
+.qw.qw-white .qa-speakers summary { cursor: pointer; line-height: 1.8; }
+.qw.qw-white .qa-speakers label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.qw.qw-white .qa-speakers select { min-height: 32px; padding: 4px 9px; border: 1px solid #ddd; border-radius: 6px; color: #444; background: #fff; font-size: 12px; }
+.qw.qw-white .qa-result .qa-time:hover { border-color: #999; background: #f1f1f1; }
+.qw.qw-white .qa-expand, .qw.qw-white .qa-error > button, .qw.qw-white .qa-state > button { min-height: 36px; margin-top: 10px; padding: 7px 10px; border: 1px solid #ddd; border-radius: 7px; color: #444; background: #fff; font-size: 11px; line-height: 1.5; }
+.qw.qw-white .qa-save { margin: 10px 0 0; color: #888; font-size: 10px; line-height: 1.7; }
+.qw.qw-white .qa-save.has-error { color: #444; }
+.qw.qw-white .qa-analysis .qn-review { padding-right: 0; padding-left: 0; }
+@media (max-width: 360px) { .qw.qw-white .qa-result { padding: 13px; } .qw.qw-white .qa-segments > li { padding: 9px 10px; } }

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>签签动效展示 · 签了吗</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0e1014; color: #e8ecf4;
+    font: 14px/1.55 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header { max-width: 1320px; margin: 0 auto; padding: 34px 28px 4px; }
+  h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: .01em; }
+  header > p { margin: 0 0 16px; color: #8b93a7; }
+  .controls {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 14px; background: #151922; border: 1px solid #232a36; border-radius: 12px;
+  }
+  .controls label { color: #aeb7c9; font-size: 12.5px; }
+  .controls output { color: #ff9cc8; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .controls input[type="range"] { width: 210px; accent-color: #ff7ab6; }
+  .controls button {
+    background: #1c2230; color: #cfd6e4; border: 1px solid #2c3444; border-radius: 8px;
+    padding: 6px 11px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .controls button:hover { border-color: #ff7ab6; color: #fff; }
+  .controls .spacer { flex: 1; }
+  .note { margin: 10px 0 0; color: #6f7789; font-size: 12px; }
+  .note b { color: #ff9cc8; font-weight: 600; }
+  section { max-width: 1320px; margin: 30px auto 0; padding: 0 28px; }
+  h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: .06em; color: #9aa4b8; }
+  h2 span { color: #5f6779; font-weight: 400; margin-left: 6px; letter-spacing: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .playground {
+    display: flex; gap: 18px; align-items: center;
+    background: #151922; border: 1px solid #232a36; border-radius: 16px; padding: 14px 18px;
+  }
+  .pg-stage { width: 170px; height: 170px; display: grid; place-items: center; flex: none; }
+  .pg-side { flex: 1; min-width: 0; }
+  .pg-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pg-btns button {
+    background: #1c2230; color: #cfd6e4; border: 1px solid #2c3444; border-radius: 8px;
+    padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .pg-btns button:hover { border-color: #ff7ab6; color: #fff; }
+  .pg-log { margin: 12px 0 0; color: #8b93a7; font-size: 12px; min-height: 18px; }
+  .card {
+    background: #151922; border: 1px solid #232a36; border-radius: 14px;
+    padding: 10px 8px 9px; text-align: center;
+  }
+  .stage { height: 136px; display: grid; place-items: center; }
+  .stage.tall { height: 150px; align-items: end; padding-top: 30px; }
+  .meta b { display: block; font-size: 12.5px; font-weight: 600; color: #e8ecf4; }
+  .meta span { display: block; margin-top: 1px; color: #8b93a7; font-size: 11px; }
+  .meta em { display: block; margin-top: 3px; color: #5f6779; font-size: 10.5px; font-style: normal; }
+  footer { max-width: 1320px; margin: 34px auto 60px; padding: 0 28px; color: #5f6779; font-size: 12px; }
+  .project-home { display: inline-block; margin: 0 0 14px; color: #ff9cc8; font-size: 12px; text-decoration: none; }
+  .project-home:hover { color: #fff; }
+  code { background: #1c2230; border: 1px solid #2c3444; border-radius: 5px; padding: 1px 5px; color: #cfd6e4; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>签签动效展示</h1>
+  <a class="project-home" href="index.html">返回签了吗页面展示</a>
+  <p>10 种姿态 · 14 种环绕特效 · 4 种特技 · 组合与交互演示 —— 全部实时运行，滚出视口自动暂停省电</p>
+  <div class="controls">
+    <label for="bs">特效时本体缩放 <output id="bsOut">0.30</output></label>
+    <input id="bs" type="range" min="0.12" max="0.55" step="0.01" value="0.30">
+    <button type="button" data-bs="0.30">0.30 默认</button>
+    <button type="button" data-bs="0.45">0.45 旧值</button>
+    <button type="button" data-bs="0.17">0.17 grok 原比例</button>
+    <span class="spacer"></span>
+    <button type="button" id="replay">全部重播</button>
+  </div>
+  <p class="note">
+    <b>思考（dots）</b>两颗点在 ±34、半径 12。默认 0.30 时能完整露出；0.45 时内侧会被身体切掉一半，0.17 是 grok 的原比例（本体半径约 12）。
+  </p>
+</header>
+
+<section>
+  <h2>一、10 种姿态 <span>mood</span></h2>
+  <div class="grid" id="moods"></div>
+</section>
+
+<section>
+  <h2>二、14 种环绕特效 <span>fx()</span></h2>
+  <div class="grid" id="fx"></div>
+</section>
+
+<section>
+  <h2>三、4 种特技 <span>playTrick()</span></h2>
+  <div class="grid" id="tricks"></div>
+</section>
+
+<section>
+  <h2>四、组合 <span>celebrate() / say()</span></h2>
+  <div class="grid" id="extra"></div>
+</section>
+
+<section>
+  <h2>五、交互 <span>poke / think / next / celebrate / trick</span></h2>
+  <div class="playground">
+    <div class="pg-stage" id="pgStage"></div>
+    <div class="pg-side">
+      <div class="pg-btns">
+        <button type="button" data-act="poke">戳一戳</button>
+        <button type="button" data-act="think">思考</button>
+        <button type="button" data-act="stopThink">停止思考</button>
+        <button type="button" data-act="next">下一步</button>
+        <button type="button" data-act="celebrate">庆祝</button>
+        <button type="button" data-act="spin">转一圈</button>
+      </div>
+      <p class="pg-log" id="pgLog">点玩偶或按钮：连续戳 4 下会升级成 dizzy</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  组件：<code>mascot-blob.cdn.js</code>（零依赖 Web Component）。这里每个卡片都是一只独立的 <code>&lt;mascot-blob&gt;</code> 实例。
+</footer>
+
+<script src="./mascot-blob.cdn.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const bs = $('#bs'), bsOut = $('#bsOut');
+  let bodyScale = bs.value;
+
+  /* 每张卡片的“重播”函数，供顶部按钮统一触发 */
+  const triggers = [];
+
+  function blob(size, attrs) {
+    const el = document.createElement('mascot-blob');
+    el.setAttribute('size', String(size));
+    el.setAttribute('body-scale', bodyScale);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function card(parent, el, title, sub, hint, stageCls) {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = '<div class="stage ' + (stageCls || '') + '"></div>'
+      + '<div class="meta"><b></b><span></span>' + (hint ? '<em></em>' : '') + '</div>';
+    d.querySelector('.stage').appendChild(el);
+    d.querySelector('.meta b').textContent = title;
+    d.querySelector('.meta span').textContent = sub;
+    if (hint) d.querySelector('.meta em').textContent = hint;
+    parent.appendChild(d);
+    return d;
+  }
+
+  /* 周期触发（ms=0 表示只触发一次） */
+  function repeat(fn, ms, delay) {
+    triggers.push(fn);
+    setTimeout(() => { fn(); if (ms > 0) setInterval(fn, ms); }, delay || 0);
+  }
+
+  /* ── 一、姿态 ── */
+  const MOODS = [
+    ['idle', '待机', '呼吸 · 写笔记 · 眨眼', '', 0],
+    ['happy', '开心', '眼睛弯起、身体上浮', '', 0],
+    ['shy', '害羞', '低头、手收起来', '', 0],
+    ['peek', '偷看', '侧身探出', '', 0],
+    ['sleep', '睡觉', '闭眼、慢呼吸', '', 0],
+    ['surprise', '惊讶', '瞪眼弹起', '每 2.6s 重放', 2600],
+    ['party', '庆祝', '两跳一旋', '每 2.6s 重放', 2600],
+    ['waking', '被戳醒', '睁眼回稳（1.6s 后回 idle）', '每 2.6s 重放', 2600],
+    ['dizzy', '转晕', '摇晃 + 偶发自旋', '每 4s 重放', 4000],
+    ['think', '思考', '半睁眼 + 头顶两点 + 气泡轮播', '自动轮播', 0],
+  ];
+  MOODS.forEach(([name, zh, desc, hint, ms], i) => {
+    const el = blob(128, { 'follow-pointer': '' });
+    card($('#moods'), el, name + ' · ' + zh, desc, hint);
+    if (name === 'think') requestAnimationFrame(() => el.think());
+    else el.setAttribute('mood', name);
+    if (ms) repeat(() => el.setMood(name, undefined, 0), ms, 500 + i * 120);
+  });
+
+  /* ── 二、特效 ── */
+  const FX = [
+    ['dots', '思考', '两颗点在身体两侧此起彼伏', '持续', 0],
+    ['orbit', '环绕', '5 颗点椭圆轨道', '持续', 0],
+    ['radar', '雷达', '3 圈扩散', '持续', 0],
+    ['progress', '进度环', '2.5s 画满 + 1.5s 熄灭', '循环', 0],
+    ['gather', '聚合', '5 颗星尘螺旋汇入', '循环', 0],
+    ['wave', '声波', '4 根音柱起伏', '持续', 0],
+    ['send', '发送', '纸飞机飞出 + 后坐力', '每 2.8s 重播', 2800],
+    ['receive', '接收', '点飞入 + 落点鼓起', '每 3.2s 重播', 3200],
+    ['dock', '落位', '两颗点从身下升到头顶', '每 3.4s 重播', 3400],
+    ['ball', '弹球', '620ms 弹跳 + 触地压扁', '持续', 0],
+    ['whirl', '风车', '6 颗点高速环绕 + 本体旋转', '持续', 0],
+    ['standby', '暗场', '本体呼吸式变暗', '持续', 0],
+    ['pencil', '写线', '握笔写一行 + 本体跟随', '每 3.4s 重播', 3400],
+    ['bang', '警报', '感叹号弹出 + 本体下压', '每 3s 重播', 3000],
+  ];
+  FX.forEach(([name, zh, desc, hint, ms], i) => {
+    const el = blob(128);
+    card($('#fx'), el, name + ' · ' + zh, desc, hint);
+    repeat(() => el.fx(name), ms, 400 + i * 150);
+  });
+
+  /* ── 三、特技 ── */
+  const TRICKS = [
+    ['hop', '四段跳', '四段递减弹跳', 2600],
+    ['spinBounce', '转体跳', '一圈 + 弹跳', 2800],
+    ['spinDizzy', '转晕', '3~4 圈 + 残留摇摆', 3400],
+    ['spinWild', '狂转', '9 圈急停', 3600],
+  ];
+  TRICKS.forEach(([kind, zh, desc, ms], i) => {
+    const el = blob(128);
+    card($('#tricks'), el, kind + ' · ' + zh, desc, '每 ' + (ms / 1000) + 's 重播');
+    repeat(() => el.playTrick(kind), ms, 600 + i * 300);
+  });
+
+  /* ── 四、组合 ── */
+  const cel = blob(128);
+  card($('#extra'), cel, 'celebrate()', 'party + 彩色粒子 + 随机话术', '每 4.2s 重播');
+  repeat(() => cel.celebrate({ bubble: ['收到啦！', '记下来咯！', '好嘞~', '这就记上！'][Math.floor(Math.random() * 4)] }), 4200, 900);
+
+  const talk = blob(104);
+  card($('#extra'), talk, 'say()', '只说话、不改姿态', '每 3.8s 重播', 'tall');
+  repeat(() => talk.say('你好呀~', 2400), 3800, 1200);
+
+  /* ── 五、交互 ── */
+  const pg = blob(150, { clickable: '' });
+  $('#pgStage').appendChild(pg);
+  const pgLog = $('#pgLog');
+  let pokes = 0;
+  pg.addEventListener('mascot-poke', (e) => {
+    pokes++;
+    pgLog.textContent = '戳了 ' + pokes + ' 次 · 本次第 ' + e.detail.count + ' 段反应';
+  });
+  document.querySelectorAll('.pg-btns [data-act]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const act = b.dataset.act;
+      if (act === 'poke') pg.poke();
+      else if (act === 'think') { pg.think(); pgLog.textContent = '思考中：dots + 气泡轮播'; }
+      else if (act === 'stopThink') { pg.stopThink(); pgLog.textContent = '停止思考'; }
+      else if (act === 'next') { pg.playTrick('hop'); pg.spark(10, 0.9); pgLog.textContent = '下一步：hop + 10 颗粒子'; }
+      else if (act === 'celebrate') { pg.celebrate({ bubble: '好嘞~' }); pgLog.textContent = 'celebrate()：party + 粒子'; }
+      else if (act === 'spin') { pg.playTrick('spinWild'); pgLog.textContent = 'spinWild：9 圈急停'; }
+    });
+  });
+
+  /* ── 控制条 ── */
+  function applyBodyScale(v) {
+    bodyScale = v;
+    bsOut.textContent = Number(v).toFixed(2);
+    document.querySelectorAll('mascot-blob').forEach((el) => el.setAttribute('body-scale', v));
+  }
+  bs.addEventListener('input', () => applyBodyScale(bs.value));
+  document.querySelectorAll('[data-bs]').forEach((b) => {
+    b.addEventListener('click', () => { bs.value = b.dataset.bs; applyBodyScale(bs.value); });
+  });
+  $('#replay').addEventListener('click', () => triggers.forEach((fn) => fn()));
+})();
+</script>
+</body>
+</html>

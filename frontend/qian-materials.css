@@ -1,0 +1,32 @@
+/* Review preparation inside the white workbench. */
+.qw.qw-white .qm-group { margin: 0 0 10px; padding: 12px; border: 1px solid #e8e8e8; border-radius: 12px; }
+.qw.qw-white .qm-group-head, .qw.qw-white .qm-retry-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.qw.qw-white .qm-group-head > div { flex: 1 1 110px; }
+.qw.qw-white .qm-group h3 { margin: 0 0 4px; font-size: 13px; }
+.qw.qw-white .qm-group h3 small { color: #777; font-size: 10px; font-weight: normal; }
+.qw.qw-white .qm-selection { color: #767676; font-size: 11px; }
+.qw.qw-white .qm-selection.ready { color: #38644a; }
+.qw.qw-white .qm-add { padding: 6px 9px; border: 1px solid #ddd; border-radius: 7px; color: #333; background: #fff; font-size: 11px; }
+.qw.qw-white .qm-intro { margin: 0 0 10px; color: #888; font-size: 11px; line-height: 1.7; }
+.qw.qw-white .qm-item { margin: 8px 0 0; padding: 8px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fafafa; }
+.qw.qw-white .qm-item > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qw.qw-white .qm-item > header img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; background: #eee; }
+.qw.qw-white .qm-item > header b { flex: 1; min-width: 0; color: #333; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.qw.qw-white .qm-item > header small { flex: none; color: #38644a; font-size: 10px; }
+.qw.qw-white .qm-item audio { width: 100%; margin-top: 6px; }
+.qw.qw-white .qm-history { margin: 4px 14px 12px; padding: 12px; border: 1px solid #e3e9dc; border-radius: 13px; background: #fffefb; }
+.qw.qw-white .qm-history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.qw.qw-white .qm-history-head > div { display: grid; gap: 3px; }
+.qw.qw-white .qm-history-head b { color: #405c49; font-size: 12px; }
+.qw.qw-white .qm-history-head small, .qw.qw-white .qm-history-head > span { color: #788879; font-size: 10px; }
+.qw.qw-white .qm-history-group { margin-top: 9px; }
+.qw.qw-white .qm-history-group h3 { margin: 0 0 5px; color: #6d7d68; font-size: 11px; }
+.qw.qw-white .qm-history-group h3 small { color: #8a9685; font-weight: normal; }
+.qw.qw-white .qm-history-item { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 0; border-top: 1px solid #eff1eb; }
+.qw.qw-white .qm-history-item > img, .qw.qw-white .qm-history-audio-icon { width: 34px; height: 34px; flex: none; border-radius: 6px; background: #f0f3eb; object-fit: cover; }
+.qw.qw-white .qm-history-audio-icon { display: grid; place-items: center; color: #668267; font-size: 21px; }
+.qw.qw-white .qm-history-item > div { flex: 1; min-width: 0; }
+.qw.qw-white .qm-history-item b { display: block; color: #404640; font-size: 10px; overflow-wrap: anywhere; }
+.qw.qw-white .qm-history-item audio { display: block; width: 100%; height: 30px; margin-top: 4px; }
+.qw.qw-white .qm-followup { width: 100%; min-height: 36px; margin-top: 10px; border: 1px solid #cfdcc9; border-radius: 9px; background: #f4f7ef; color: #47654d; font-size: 11px; }
+.qw.qw-white .qm-followup:disabled { opacity: .55; }
