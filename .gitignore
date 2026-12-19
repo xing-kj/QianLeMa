@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.worktrees/
+.tmp/
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.tokenpay.json
+.tokenpay.json.tmp
