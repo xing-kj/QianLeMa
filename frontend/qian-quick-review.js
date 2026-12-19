@@ -37,7 +37,7 @@ window.QianQuickReview={
     <blockquote v-for="(s,k) in it.sources" :key="k"><p>{{s.quote}}</p><small>{{label(s)}}</small></blockquote><p v-if="!it.sources.length" class="qw-source-note">尚无可定位来源，需补充核实。</p>
     <small>条款清晰度 / 费用影响 / 基础风险</small><p>{{it.clarity}} / {{it.costImpact}} / {{it.basicRisk}}</p><div class="qw-advice">{{it.nextStep}}</div>
    </div></details>
-   
+
   </div></details>
   <button v-if="task.feature==='promise'" class="qw-result-secondary qn-continue" @click="$emit('continue')">补充合同继续核对 ＋</button>
  </section>`

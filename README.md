@@ -24,10 +24,10 @@
 ## 快速启动
 
 1. 安装 uv。
-2. 克隆本仓库并进入目录：
+2. 克隆你发布到 GitHub 后的仓库并进入目录，将 `<GitHub 仓库地址>` 替换为自己的仓库地址：
 
    ```powershell
-   git clone <仓库地址>
+   git clone <GitHub 仓库地址>
    cd qianle-app
    ```
 

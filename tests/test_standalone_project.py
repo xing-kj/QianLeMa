@@ -54,7 +54,7 @@ def test_mascot_gallery_uses_the_bundled_web_component():
     assert response.status_code == 200
     assert "mascot-blob.cdn.js" in response.text
     assert "签签动效展示" in response.text
-    assert client.get("/app/demos/mascot-blob.cdn.js").status_code == 200
+    assert client.get("/app/mascot-blob.cdn.js").status_code == 200
 
 
 def test_main_page_uses_product_name_and_fresh_archive_database():

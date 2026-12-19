@@ -321,7 +321,3 @@
   }
   global.QianArchive = { state, ready, updateRequirement, updateBasics, trigger, setUi, setSession, persist, addEvidence, savePrompt: record => append('prompts', record), saveReview: record => append('reviews', record), snapshot, importData, newLease };
 })(window);
-
-
-
-

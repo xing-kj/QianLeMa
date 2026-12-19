@@ -15,7 +15,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-uv sync --no-dev
+uv sync --locked --python 3.12 --no-dev
 if errorlevel 1 goto error
 uv run --no-sync python scripts\start.py
 if errorlevel 1 pause
